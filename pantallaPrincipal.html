@@ -1,0 +1,50 @@
+<!-- Archivo principal del videojuego "Cero Fugas".
+  Estructura de la interfaz (HTML5). El diseño está en estilos.css
+  y la lógica (rotación, flujo de agua, niveles y movimientos) en juego.js.
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- Etiqueta clave para que se adapte bien a la pantalla del celular -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cero Fugas - Juego de Lógica</title>
+  <!-- Enlace a tu hoja de estilos -->
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <!-- PANEL SUPERIOR (TÍTULO, NIVEL Y MOVIMIENTOS) -->
+  <header class="panel-superior">
+    <div>
+      <h1>CERO FUGAS</h1>
+      <p class="info-nivel">Nivel <span id="nivel-actual">1</span></p>
+    </div>
+
+    <div class="controles">
+      <p class="movimientos">Movimientos: <strong id="contador-movimientos">12</strong></p>
+      <button id="btn-reiniciar" type="button">Reiniciar</button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR DEL TABLERO (4x4, 5x5 o 6x6; se llena desde juego.js) -->
+  <main id="tablero" class="tablero"></main>
+
+  <!-- ZONA INFERIOR: el tip y el mensaje comparten el mismo espacio,
+       así el tablero no se mueve cuando aparece la victoria o derrota -->
+  <section id="zona-inferior" class="zona-inferior">
+    <!-- TARJETA CON TIP ECOLÓGICO -->
+    <footer class="panel-tip">
+      <strong>Tip Ecológico:</strong>
+      <span id="texto-tip">Una llave que gotea desperdicia hasta 30 litros de agua al día. ¡Revisa los empaques de tu casa!</span>
+    </footer>
+
+    <!-- MENSAJE DE VICTORIA O DERROTA -->
+    <div id="mensaje-estado" class="mensaje-estado" aria-live="polite"></div>
+  </section>
+
+  <!-- Enlace a la programación del juego -->
+  <script src="juego.js"></script>
+</body>
+</html>

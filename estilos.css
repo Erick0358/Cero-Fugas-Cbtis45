@@ -1,0 +1,369 @@
+/* =========================================
+   ESTILOS GENERALES Y PALETA DE COLORES
+   ========================================= */
+:root {
+  --fondo-pagina: #0f172a;
+  --fondo-tablero: #1e293b;
+  --fondo-celda: #334155;
+  --color-tubo-vacio: #94a3b8;   /* Más claro: mejor contraste sobre la celda */
+  --color-agua: #38bdf8;
+  --texto-principal: #f8fafc;
+  --texto-secundario: #94a3b8;
+  --acento-verde: #22c55e;
+
+  --ancho-max: 420px;            /* Mismo ancho para panel, tablero, tip y mensaje */
+  --grosor: 28%;                 /* Grosor único para centro y brazos (sin escalones) */
+  --separacion: 6px;             /* Espacio entre celdas; los brazos lo cruzan para conectar */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--fondo-pagina);
+  color: var(--texto-principal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;   /* Alineado arriba: nada se recoloca al ganar */
+  min-height: 100vh;
+  padding: 5vh 16px 16px;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* =========================================
+   PANEL SUPERIOR (HUD)
+   ========================================= */
+.panel-superior {
+  width: 100%;
+  max-width: var(--ancho-max);
+  background-color: var(--fondo-tablero);
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #334155;
+}
+
+.panel-superior h1 {
+  font-size: 1.35rem;
+  letter-spacing: 1px;
+  color: var(--color-agua);
+}
+
+.info-nivel {
+  font-size: 0.9rem;
+  color: var(--texto-secundario);
+  margin-top: 4px;
+}
+
+.controles {
+  text-align: right;
+}
+
+.movimientos {
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.movimientos strong {
+  color: var(--color-agua);
+  font-size: 1.1rem;
+}
+
+button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 0.85rem;
+}
+
+button:hover {
+  background-color: #1d4ed8;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--color-agua);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   TABLERO ADAPTABLE (4x4, 5x5 o 6x6)
+   El número de columnas lo fija el JS.
+   ========================================= */
+.tablero {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--separacion);
+  background-color: var(--fondo-tablero);
+  padding: 10px;
+  border-radius: 12px;
+  border: 2px solid #334155;
+  width: 100%;
+  max-width: var(--ancho-max);
+}
+
+.celda {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background-color: var(--fondo-celda);
+  border-radius: 8px;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.celda:hover {
+  background-color: #3e4c63;
+}
+
+.celda:focus-visible {
+  outline: 3px solid var(--color-agua);
+  outline-offset: 2px;
+}
+
+/* Celdas fijas (Grifo y Planta) */
+.celda.fija {
+  cursor: default;
+  background-color: #283548;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+}
+
+.celda.fija:hover {
+  background-color: #283548;
+}
+
+/* =========================================
+   PLANTA: MARCHITA -> REGADA
+   ========================================= */
+.meta .emoji {
+  display: inline-block;
+  filter: grayscale(1) opacity(0.55);
+  transition: filter 0.5s ease var(--retraso, 0s);
+}
+
+.meta.regada .emoji {
+  filter: none;
+  animation: crecer 0.6s ease-out var(--retraso, 0s);
+}
+
+@keyframes crecer {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* =========================================
+   DIBUJO DE TUBERÍAS CON CSS
+   ========================================= */
+.tubo {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.25s ease; /* Giro suave (el JS acumula grados, nunca "rebobina") */
+}
+
+/* Centro de unión + brazos: mismo color y misma transición (con retraso por pieza) */
+.tubo::after,
+.brazo {
+  background-color: var(--color-tubo-vacio);
+  transition: background-color 0.25s ease var(--retraso, 0s),
+              box-shadow 0.25s ease var(--retraso, 0s);
+}
+
+.tubo::after {
+  content: "";
+  position: absolute;
+  width: var(--grosor);
+  height: var(--grosor);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Brazos: llegan hasta el borde y cruzan media separación para tocar a la vecina */
+.brazo {
+  position: absolute;
+  display: none;
+}
+
+.arriba {
+  width: var(--grosor);
+  height: calc(50% + var(--separacion) / 2);
+  top: calc(var(--separacion) / -2);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.abajo {
+  width: var(--grosor);
+  height: calc(50% + var(--separacion) / 2);
+  bottom: calc(var(--separacion) / -2);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.izquierda {
+  width: calc(50% + var(--separacion) / 2);
+  height: var(--grosor);
+  left: calc(var(--separacion) / -2);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.derecha {
+  width: calc(50% + var(--separacion) / 2);
+  height: var(--grosor);
+  right: calc(var(--separacion) / -2);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Tipos de piezas (activan sus brazos correspondientes) */
+.recta .izquierda,
+.recta .derecha {
+  display: block;
+}
+
+.curva .arriba,
+.curva .derecha {
+  display: block;
+}
+
+.t .arriba,
+.t .derecha,
+.t .abajo {
+  display: block;
+}
+
+.cruz .arriba,
+.cruz .abajo,
+.cruz .izquierda,
+.cruz .derecha {
+  display: block;
+}
+
+/* =========================================
+   ESTADO CON FLUJO DE AGUA
+   El JS pone --retraso según la distancia al grifo,
+   así el agua "viaja" pieza por pieza.
+   ========================================= */
+.tubo.con-agua::after,
+.tubo.con-agua .brazo {
+  background-color: var(--color-agua);
+  box-shadow: 0 0 10px var(--color-agua);
+}
+
+/* =========================================
+   ZONA INFERIOR: TIP Y MENSAJE EN EL MISMO ESPACIO
+   Ambos ocupan la misma celda de la cuadrícula, así la
+   altura nunca cambia y el tablero no se mueve.
+   ========================================= */
+.zona-inferior {
+  width: 100%;
+  max-width: var(--ancho-max);
+  display: grid;
+  margin-top: 14px;
+}
+
+.zona-inferior > * {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.zona-inferior.con-mensaje .panel-tip {
+  visibility: hidden;
+}
+
+/* TARJETA DEL TIP ECOLÓGICO */
+.panel-tip {
+  background-color: var(--fondo-tablero);
+  border-left: 4px solid var(--acento-verde);
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--texto-secundario);
+  line-height: 1.4;
+}
+
+.panel-tip strong {
+  color: var(--acento-verde);
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* =========================================
+   MENSAJE DE VICTORIA O DERROTA
+   ========================================= */
+.mensaje-estado {
+  visibility: hidden;      /* Invisible y sin clics, pero reserva su lugar */
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.mensaje-estado.ganaste,
+.mensaje-estado.perdiste {
+  visibility: visible;
+  animation: aparecer 0.4s ease-out;
+}
+
+.mensaje-estado.ganaste {
+  background-color: rgba(34, 197, 94, 0.2);
+  border: 1px solid var(--acento-verde);
+  color: #86efac;
+}
+
+.mensaje-estado.perdiste {
+  background-color: rgba(239, 68, 68, 0.2);
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+}
+
+.mensaje-estado .estrellas {
+  font-size: 1.4rem;
+  letter-spacing: 3px;
+  margin: 4px 0;
+}
+
+.mensaje-estado .detalle {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: normal;
+  opacity: 0.9;
+}
+
+.mensaje-estado button {
+  margin-top: 8px;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Respeta a quien prefiere menos animación */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
